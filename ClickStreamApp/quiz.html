@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Quiz</title>
+</head>
+<body>
+    <h1>Quiz</h1>
+
+    <div id="quiz-container">
+        <p>Question 1: 2 + 2 = ?</p>
+        <label><input type="radio" name="q1" value="3"> 3</label><br>
+        <label><input type="radio" name="q1" value="4"> 4</label><br>
+        <label><input type="radio" name="q1" value="5"> 5</label><br>
+    </div>
+
+    <button id="submitBtn">Submit</button>
+    <button id="retryBtn" style="display:none;">Retry</button>
+
+    <script>
+        let previousAnswers = {};
+
+        function logInteraction(action, extraData = {}, callback) {
+            const userId = localStorage.getItem("userId");
+            const sessionId = localStorage.getItem("sessionId");
+           // console.log(userId)
+
+            fetch("http://localhost:8080/interaction/record", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    userId: userId,
+                    sessionId: sessionId,
+                    action: action,
+                    timestamp: new Date().toISOString(),
+                    extraData: extraData
+                })
+            }).then(res => {
+                if (!res.ok) console.error("Failed to log interaction");
+                if (callback) callback();
+            }).catch(err => {
+                console.error("Error logging interaction:", err);
+                if (callback) callback();
+            });
+        }
+
+        // 1️⃣ Quiz Started
+        logInteraction("quiz_started");
+
+        // 2️⃣ Detect answer selection & change
+        document.querySelectorAll("input[type=radio]").forEach(input => {
+            input.addEventListener("change", () => {
+                const question = input.name;
+                const selectedValue = input.value;
+
+                if (!previousAnswers[question]) {
+                    logInteraction("answer_selected", { question: question, answer: selectedValue });
+                } else if (previousAnswers[question] !== selectedValue) {
+                    logInteraction("answer_changed", { question: question, from: previousAnswers[question], to: selectedValue });
+                }
+
+                previousAnswers[question] = selectedValue;
+            });
+        });
+
+        // 3️⃣ Quiz Submit
+        document.getElementById("submitBtn").addEventListener("click", () => {
+            logInteraction("quiz_submitted", { answers: previousAnswers }, () => {
+                document.getElementById("retryBtn").style.display = "inline-block";
+            });
+        });
+
+        // 4️⃣ Retry Quiz
+        document.getElementById("retryBtn").addEventListener("click", () => {
+            logInteraction("quiz_retried", {}, () => {
+                // Reset answers
+                previousAnswers = {};
+                document.querySelectorAll("input[type=radio]").forEach(radio => radio.checked = false);
+                document.getElementById("retryBtn").style.display = "none";
+            });
+        });
+    </script>
+</body>
+</html>
