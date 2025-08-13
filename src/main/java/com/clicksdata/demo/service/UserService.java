@@ -1,5 +1,7 @@
 package com.clicksdata.demo.service;
 
+import java.time.LocalDateTime;
+
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -62,6 +64,19 @@ public class UserService implements IUserService {
 		    Response response = new Response("Login successful",user.getUserId(), session.getSessionId());
 		
 		return new ResponseEntity(response,HttpStatus.OK);
+	}
+
+	@Override
+	public void logoutSession(String sessionId) {
+		// TODO Auto-generated method stub
+		    System.out.println(sessionId);
+	        SessionModel session = sessionRepo.findBySessionId(sessionId);
+
+	        // Set end time
+	        session.setEndTime(LocalDateTime.now());
+
+	        sessionRepo.save(session);  // update session in DB
+	    
 	}
 
 }

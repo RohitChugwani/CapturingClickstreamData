@@ -11,4 +11,6 @@ public interface IUserService {
 
 	public ResponseEntity<Response> login(LoginDto logindto);
 
+	public void logoutSession(String sessionId);
+
 }

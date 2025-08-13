@@ -40,4 +40,14 @@ public class UserController {
 		ResponseEntity response = userService.login(logindto);
 		return response;
 }
+	 @PostMapping("/logout")
+	 public ResponseEntity<String> logout(@RequestBody String sessionId) {
+	       // String sessionId = body.get("sessionId");
+//	        if (sessionId == null) {
+//	            return ResponseEntity.badRequest().body("Session ID is required");
+//	        }
+
+	        userService.logoutSession(sessionId);
+	        return ResponseEntity.ok("Logout successful");
+	    }
 }
